@@ -7,7 +7,7 @@ import {
   selected, swap, adjustRest, remaining, restSeconds,
   begin, changeMovement, preferred, movementHistory,
   cycleHistory, nextCycle, sessionStats, defaults, updateSettings, updateNote,
-  createBackup, readBackup, restart, skipSession, sessionStatus,
+  createBackup, readBackup, restart, skipSession, sessionStatus, undoSkip, pendingSessions,
 } from "../src/training/progress.ts";
 import { techniques } from "../src/training/techniques.ts";
 import { rowScrollTarget } from "../src/training/row-scroll.ts";
@@ -15,6 +15,75 @@ import { warmupCount, drops, warmupRows, workingWeight } from "../src/training/l
 
 const plan = schedule(minMax);
 const first = plan[0].session;
+
+test("deshacer una omisión conserva el avance y excluye la pausa del tiempo entrenado", () => {
+  const exercise = first.exercises[0];
+  const variant = exercise.alternatives[0];
+  const initial = begin(restore(null, minMax), first, 1000);
+  const partial = changeMovement(initial, exercise, variant, false);
+  partial.active = editSet(partial.active, exercise, 0, { kg: 25, amount: 7 }, 2000);
+  partial.active.focus = first.exercises[1].id;
+  const skipped = skipSession(partial, minMax, first, 4000);
+  const undone = undoSkip(skipped, minMax, skipped.history[0]);
+  assert.equal(undone.history.length, 0);
+  assert.equal(sessionStatus(undone.history, first.id), null);
+  assert.equal(undoSkip(undone, minMax, skipped.history[0]), undone);
+  const { progress } = readBackup(createBackup(undone, minMax), minMax);
+  const resumed = begin(progress, first, 100000);
+  assert.equal(resumed.active.started, 97000);
+  assert.equal(resumed.active.focus, partial.active.focus);
+  assert.equal(resumed.active.rest, undefined);
+  assert.equal(selected(resumed.active, exercise), variant);
+  assert.deepEqual(resumed.active.sets, partial.active.sets);
+  assert.equal(resumed.reopened, undefined);
+  const again = skipSession(progress, minMax, first, 100000);
+  assert.deepEqual(again.history[0].sets, partial.active.sets);
+  assert.equal(again.reopened, undefined);
+});
+
+test("recuperar un día anterior respeta la sesión en curso y las completadas después", () => {
+  const second = plan[1].session;
+  const skipped = skipSession(restore(null, minMax), minMax, first);
+  const working = begin(skipped, second);
+  for (const exercise of second.exercises) {
+    if (exercise.optional) continue;
+    for (const i of exercise.rir.keys()) {
+      working.active = editSet(working.active, exercise, i, { kg: exercise.timed ? null : 25, amount: 8 });
+    }
+  }
+  const undone = undoSkip(working, minMax, working.history[0]);
+  assert.equal(undone.active, working.active);
+  const reloaded = restore(JSON.stringify(undone), minMax);
+  assert.deepEqual(pendingSessions(reloaded, plan).slice(0, 2), [plan[1], plan[0]]);
+  const finished = finish(reloaded, second, Date.now());
+  const next = restore(JSON.stringify(finished), minMax);
+  assert.equal(undoSkip(next, minMax, next.history[0]), next);
+  assert.equal(sessionStatus(next.history, second.id), "Completado");
+  assert.equal(movementHistory(next.history, minMax).get(second.exercises[0].movement)[0].entries[0].kg, 25);
+  assert.deepEqual(pendingSessions(next, plan).slice(0, 2), [plan[0], plan[2]]);
+  const reskipped = skipSession(next, minMax, first);
+  assert.equal(pendingSessions(restore(JSON.stringify(reskipped), minMax), plan)[0], plan[2]);
+  assert.throws(() => restore(JSON.stringify({ ...next, reopened: [...next.reopened, ...next.reopened] }), minMax));
+  assert.throws(() => restore(JSON.stringify({ ...next, history: [...next.history, ...next.history] }), minMax));
+});
+
+test("deshacer cruza semanas, reabre el cierre del ciclo y respeta ciclos anteriores", () => {
+  let end = restore(null, minMax);
+  for (const { session } of plan) end = skipSession(end, minMax, session);
+  const last = end.history.at(-1);
+  const reopened = undoSkip(end, minMax, last);
+  assert.equal(pendingSessions(reopened, plan)[0], plan.at(-1));
+  assert.equal(nextCycle(reopened, minMax), reopened);
+  const earlier = undoSkip(reopened, minMax, reopened.history[3]);
+  const loaded = restore(JSON.stringify(earlier), minMax);
+  assert.deepEqual(pendingSessions(loaded, plan), [plan[3], plan.at(-1)]);
+  assert.equal(movementHistory(loaded.history, minMax).size, 0);
+  const next = skipSession(nextCycle(end, minMax), minMax, first);
+  assert.equal(undoSkip(next, minMax, end.history[0]), next);
+  const current = undoSkip(next, minMax, next.history.at(-1));
+  assert.deepEqual(current.history, end.history);
+  assert.equal(pendingSessions(restore(JSON.stringify(current), minMax), plan)[0], plan[0]);
+});
 
 test("reiniciar afecta solo la sesión abierta y recupera las preferencias desde ahora", () => {
   const before = skipSession(restore(null, minMax), minMax, first, 100);
