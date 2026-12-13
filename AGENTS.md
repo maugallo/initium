@@ -103,3 +103,27 @@ Docs: https://docs.expo.dev/eas/index.md
 - Prefer NativeWind for styling, adapting skill recommendations
   to the project's existing technology stack.
 - Always verify compatibility with installed package versions.
+
+## Commit Messages
+
+Whenever asked to generate a commit message, follow the Conventional Commits 1.0.0 specification.
+
+- Use the format `<type>(<optional scope>): <description>`.
+- Choose the appropriate type: `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore` or `revert`.
+- Include a scope only when it adds meaningful context.
+- Use `!` before the colon to indicate breaking changes.
+- Write in English using the imperative mood.
+- Keep messages brief, concise and representative of the actual changes.
+- Prefer a single line of up to 72 characters.
+- Focus on the main purpose of the changes, avoiding implementation details and vague descriptions.
+- Use lowercase descriptions without a trailing period.
+- Review the relevant changes before generating the message.
+- Return only the commit message unless explicitly asked for an explanation or alternatives.
+
+Examples:
+- `feat(auth): add Google sign-in`
+- `fix(workout): prevent duplicate exercise entries`
+- `refactor: simplify navigation structure`
+- `chore: configure NativeWind`
+- `perf(workout): optimize exercise list rendering`
+- `feat(api)!: change workout response structure`
