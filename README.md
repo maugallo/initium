@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="assets/brand/initium.svg" width="56" alt="">
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# Initium
 
-## Get started
+Initium es una app para Android que te acompaña durante las **12 semanas de Min-Max de Jeff Nippard**, con cuatro entrenamientos por semana. Te muestra qué día te toca, cuánto levantaste la última vez y qué series te quedan. Funciona sin conexión y sin crear una cuenta.
 
-1. Install dependencies
+[Descargar la última versión para Android](https://github.com/maugallo/initium/releases/latest) · [Ver todas las versiones](https://github.com/maugallo/initium/releases)
 
-   ```bash
-   npm install
-   ```
+## Instalación en Android
 
-2. Start the app
+1. Abrí la última versión desde tu celular y descargá el archivo `.apk` de la sección **Assets**.
+2. Abrí el archivo y tocá **Instalar**. Si Android te pide permiso, autorizá la instalación para la app con la que abriste el APK.
+3. Abrí **Initium** y tocá **Empezar entrenamiento**. La app instalada funciona sin Expo Go y sin tener la computadora encendida.
 
-   ```bash
-   npx expo start
-   ```
+Para actualizar, instalá el nuevo APK sobre la versión anterior. Te recomendamos exportar una copia de seguridad antes de actualizar o cambiar de celular.
 
-In the output, you'll find options to open the app in a
+## Durante el entrenamiento
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Inicio** muestra la semana actual y el próximo entrenamiento. Si cerrás la app, podés retomar la sesión desde la última serie guardada.
+- **Programa** te permite recorrer las 12 semanas y consultar los ejercicios, las repeticiones y el RIR de cada serie.
+- **Historial** reúne las sesiones por fecha y las cargas por ejercicio. Cada variante conserva sus propios registros.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Al abrir un ejercicio, podés desplegar el calentamiento para calcular los kilos de cada serie según tu peso de trabajo. Después, anotá los kilos y las repeticiones de cada serie efectiva y confirmá con la tilde. **Si usás dos mancuernas de 20 kg, anotá 20 kg.**
 
-## Get a fresh project
+Si una máquina está ocupada, podés pasar a otro ejercicio o elegir una alternativa en **Cambiar**. Usá **Solo hoy** para probarla una vez o **Desde ahora** para repetirla en las siguientes sesiones. También podés guardar notas, ajustar el descanso y consultar el glosario. Los videos de YouTube requieren conexión.
 
-When you're ready, run:
+Si te salteaste un día, podés recuperarlo desde **Programa** o **Historial**. Abrí la sesión marcada como **Omitido** y tocá **Deshacer omisión**.
 
-```bash
-npm run reset-project
+## Tus datos
+
+El progreso se guarda en el dispositivo. En **Ajustes → Copia de seguridad**, elegí **Exportar** para guardar un archivo JSON con las sesiones, las notas, las variantes y los ajustes. El archivo está sin cifrar, así que guardalo en una carpeta privada fuera de la app.
+
+Para cambiar de celular o pasar de Expo Go al APK, exportá la copia desde la instalación anterior y usá **Importar** en la nueva. Al confirmar, la copia reemplaza los datos locales.
+
+## Desarrollo
+
+El proyecto usa React Native, Expo SDK 58, Expo Router, TypeScript, NativeWind y AsyncStorage. Para trabajar con el código, usá Node.js 24 y npm.
+
+```sh
+git clone https://github.com/maugallo/initium.git
+cd initium
+npm ci
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Escaneá el QR desde Expo Go en Android con el celular y la computadora en la misma red.
 
-### Other setup steps
+```sh
+node --test tests/progress.test.mjs
+npx tsc --noEmit
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- [Cómo generar el APK y publicar una versión](docs/DEPLOY.md)
+- [Licencia del repositorio](LICENSE)
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Initium es un proyecto independiente, sin afiliación oficial con Jeff Nippard.
