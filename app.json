@@ -9,6 +9,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#101110",
     "android": {
+      "package": "com.maugallo.initium",
       "adaptiveIcon": {
         "backgroundColor": "#101110",
         "foregroundImage": "./assets/brand/foreground.png",
@@ -34,6 +35,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7ab2eb94-e7d8-4e0b-ae10-962ce2e60721"
+      }
+    },
+    "owner": "maugallo"
   }
 }
